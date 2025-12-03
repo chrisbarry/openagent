@@ -1,0 +1,338 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openagent.dev/schema/v0.1.0",
+  "title": "OpenAgent Specification",
+  "description": "Schema for OpenAgent v0.1.0 specification",
+  "type": "object",
+  "required": ["spec_version", "agent", "capabilities"],
+  "properties": {
+    "spec_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Version of the OpenAgent specification"
+    },
+    "agent": {
+      "type": "object",
+      "required": ["id", "name", "version", "description"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9.-]+$",
+          "description": "Unique identifier for the agent (reverse domain notation recommended)"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable name of the agent"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+",
+          "description": "Agent version (semantic versioning)"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Brief description of the agent's purpose"
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string",
+          "description": "Creator or organization"
+        },
+        "license": {
+          "type": "string",
+          "description": "License type"
+        },
+        "homepage": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL to agent documentation or homepage"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Categorization tags"
+        },
+        "created": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation date in ISO 8601 format"
+        },
+        "updated": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update date in ISO 8601 format"
+        }
+      }
+    },
+    "objectives": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Primary goals and objectives"
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "description"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Unique capability identifier"
+          },
+          "name": {
+            "type": "string",
+            "description": "Human-readable capability name"
+          },
+          "description": {
+            "type": "string",
+            "description": "What this capability does"
+          }
+        }
+      }
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "description"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Unique tool identifier"
+          },
+          "name": {
+            "type": "string",
+            "description": "Tool name"
+          },
+          "description": {
+            "type": "string",
+            "description": "What the tool does"
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Whether this tool is required"
+          },
+          "schema": {
+            "type": "object",
+            "description": "JSON Schema or OpenAPI-style definition"
+          }
+        }
+      }
+    },
+    "knowledge_sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "name"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["database", "api", "document", "vector_store", "other"],
+            "description": "Type of knowledge source"
+          },
+          "name": {
+            "type": "string",
+            "description": "Source name"
+          },
+          "description": {
+            "type": "string",
+            "description": "Details about the source"
+          },
+          "connection": {
+            "type": "object",
+            "description": "Connection details (no credentials)"
+          }
+        }
+      }
+    },
+    "behavior": {
+      "type": "object",
+      "properties": {
+        "system_prompt": {
+          "type": "string",
+          "description": "Core system instructions"
+        },
+        "guardrails": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Safety and ethical constraints"
+        },
+        "tone": {
+          "type": "string",
+          "description": "Communication style"
+        },
+        "policies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Decision-making policies"
+        }
+      }
+    },
+    "interaction": {
+      "type": "object",
+      "properties": {
+        "modalities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["text", "voice", "video", "image", "other"]
+          },
+          "description": "Supported interaction modes"
+        },
+        "input_format": {
+          "type": "string",
+          "description": "Expected input format"
+        },
+        "output_format": {
+          "type": "string",
+          "description": "Output format"
+        },
+        "conversation_style": {
+          "type": "string",
+          "enum": ["single-turn", "multi-turn", "task-oriented"],
+          "description": "Conversation style"
+        },
+        "human_in_loop": {
+          "type": "boolean",
+          "description": "Whether human approval is required"
+        }
+      }
+    },
+    "performance": {
+      "type": "object",
+      "properties": {
+        "latency_target_ms": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Target response time in milliseconds"
+        },
+        "cost_target": {
+          "type": "object",
+          "properties": {
+            "max_per_interaction": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Maximum cost per interaction"
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "description": "Currency code (ISO 4217)"
+            }
+          }
+        },
+        "quality_metrics": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "How success is measured"
+        }
+      }
+    },
+    "deployment": {
+      "type": "object",
+      "properties": {
+        "environments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Target environments"
+        },
+        "runtime_requirements": {
+          "type": "object",
+          "properties": {
+            "min_memory_mb": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Minimum memory required in MB"
+            },
+            "gpu_required": {
+              "type": "boolean",
+              "description": "Whether GPU is needed"
+            },
+            "frameworks": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Compatible frameworks"
+            }
+          }
+        }
+      }
+    },
+    "integrations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["protocol"],
+        "properties": {
+          "protocol": {
+            "type": "string",
+            "description": "Protocol name (e.g., a2a, mcp, rest)"
+          },
+          "version": {
+            "type": "string",
+            "description": "Protocol version"
+          },
+          "endpoint": {
+            "type": "string",
+            "format": "uri",
+            "description": "Integration endpoint"
+          }
+        }
+      }
+    },
+    "changelog": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["version", "date", "changes"],
+        "properties": {
+          "version": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+",
+            "description": "Version number"
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Release date in ISO 8601 format"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of changes"
+          }
+        }
+      }
+    }
+  },
+  "patternProperties": {
+    "^x-": {
+      "description": "Custom extension fields"
+    }
+  }
+}
+
