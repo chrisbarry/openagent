@@ -1,3 +1,5 @@
+
+
 # OpenAgent Specification
 
 **Version:** 0.1.0  
@@ -223,7 +225,7 @@ OpenAgent is an open specification. We welcome contributions:
 
 - [x] Initial specification (v0.1.0)
 - [x] Python validator
-- [ ] JSON Schema for validation
+- [x] JSON Schema for validation
 - [ ] Example agents
 - [ ] Generator tools
 - [ ] Registry/marketplace
@@ -251,4 +253,3 @@ Inspired by:
 ---
 
 **Status**: This is an early draft specification. Feedback and contributions are welcome as we work toward a stable v1.0.0 release.
-
